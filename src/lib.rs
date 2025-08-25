@@ -37,9 +37,9 @@ impl CleanOption {
         text_lower
     }
 }
-impl FromPyObject<'_> for CleanOption {
-    fn extract(ob: &'_ PyAny) -> PyResult<Self> {
-        let val = match String::extract(ob) {
+impl<'py> FromPyObject<'py> for CleanOption {
+    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
+        let val = match String::extract_bound(ob) {
             Ok(s) => match s.as_str() {
                 "standard" => CleanOption::Standard,
                 "lower_only" => CleanOption::LowerOnly,
@@ -276,7 +276,7 @@ impl Segmenter {
 #[pymethods]
 impl Segmenter {
     #[new]
-    #[args(limit = "24")]
+    #[pyo3(signature = (basepath, limit = 24))]
     fn new(basepath: &str, limit: usize) -> Self {
         Segmenter {
             basepath: basepath.to_string(),
@@ -329,9 +329,8 @@ impl Segmenter {
     }
 }
 /// A Python module implemented in Rust.
-#[pymodule]
-#[pyo3(name = "wordsegment_rs")]
-fn python_wordsegment(_py: Python, m: &PyModule) -> PyResult<()> {
+#[pymodule(name = "wordsegment_rs")]
+fn python_wordsegment(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Segmenter>()?;
     Ok(())
 }
