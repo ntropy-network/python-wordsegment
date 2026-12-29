@@ -1,7 +1,7 @@
 #[macro_use]
 extern crate lazy_static;
-use anyhow::Context;
 use anyhow::bail;
+use anyhow::Context;
 use pyo3::exceptions;
 use pyo3::prelude::*;
 use std::borrow::Cow;
@@ -37,9 +37,10 @@ impl CleanOption {
         text_lower
     }
 }
-impl<'py> FromPyObject<'py> for CleanOption {
-    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
-        let val = match String::extract_bound(ob) {
+impl<'py> FromPyObject<'_, 'py> for CleanOption {
+    type Error = PyErr;
+    fn extract(ob: Borrowed<'_, 'py, PyAny>) -> PyResult<Self> {
+        let val = match String::extract(ob) {
             Ok(s) => match s.as_str() {
                 "standard" => CleanOption::Standard,
                 "lower_only" => CleanOption::LowerOnly,
@@ -218,7 +219,10 @@ impl Segmenter {
         Ok(result)
     }
 
-    fn parse_bigrams(&mut self, filename: &str) -> anyhow::Result<HashMap<[Cow<'static, str>; 2], f64>> {
+    fn parse_bigrams(
+        &mut self,
+        filename: &str,
+    ) -> anyhow::Result<HashMap<[Cow<'static, str>; 2], f64>> {
         let file = File::open(filename)?;
         let reader = BufReader::new(file);
         let mut result: HashMap<[Cow<str>; 2], f64> = HashMap::new();
